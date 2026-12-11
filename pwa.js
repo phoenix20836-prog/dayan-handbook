@@ -1185,10 +1185,29 @@
     return null;
   }
 
+  // 頁面本身已經產生的小黑屋欄（大宴之上）：每一組用裡面那位 NPC 的顏色
+  // （神使紅、蘭辭藍、梵音橘），選了那個角色就用同色亮起來。兩位都是玩家的不上色。
+  function colorPageDarkRooms(roles) {
+    Array.prototype.forEach.call(document.querySelectorAll('.sum-droom .droom-pairs li[data-r]'), function (li) {
+      if (li.style.getPropertyValue('--c')) return;
+      var parts = (li.getAttribute('data-r') || '').split(/[＋+]/).filter(Boolean);
+      for (var i = 0; i < parts.length; i++) {
+        if (roles.indexOf(parts[i]) < 0) continue;
+        var col = roleColor(parts[i]);
+        if (!col) continue;
+        li.style.setProperty('--c', col.c);
+        if (col.ct) li.style.setProperty('--ct', col.ct);
+        li.classList.add('dy-npc');
+        return;
+      }
+    });
+  }
+
   function buildDarkRooms() {
     var panes = document.querySelectorAll('section.pane[id^="p_act"]');
     if (!panes.length) return;
     var roles = roleNames();
+    colorPageDarkRooms(roles);
     var rooms = document.querySelectorAll('section.pane[id^="p_act"] .room');
     // 全劇本出現過的全名，用來補齊只寫一個字的人名
     var fullNames = [];
@@ -1354,7 +1373,9 @@
       '.act-sum .sum-props .items{margin-top:0}',
       '.droom-pairs{list-style:none;margin:0;padding:0!important}',
       '.droom-pairs li{margin:0 0 6px;padding:7px 10px;border:1px solid var(--bb,#EBD3DB);border-radius:6px;background:var(--card,#fff);color:var(--tx,#3A2A30);font-size:14px;line-height:1.35;word-break:break-word;transition:background .15s,border-color .15s,opacity .15s}',
+      '.droom-pairs li.dy-npc{border-left:5px solid var(--c);background:var(--ct,transparent)}',
       '.droom-pairs li.me{background:color-mix(in srgb,var(--c,#B0204F) 30%,#fff);border:2px solid var(--c,#B0204F);padding:6px 9px;font-weight:700;color:#2A1B21;opacity:1}',
+      '.droom-pairs li.dy-npc.me{border-left-width:5px}',
       '.droom-pairs li.dim{opacity:.55}',
       '.droom-pairs li.droom-none{color:var(--mu,#6E5560);border-style:dashed;background:transparent}',
       '@media (max-width:520px){.act-sum{grid-template-columns:1fr;gap:4px}}'
